@@ -117,7 +117,9 @@ struct Inst {
     int steps[16];
     int csel = 0, smem[16];                  // step editor: selected step; level a step had before it was switched off
     double beat = 0, bpm = 120;
-    bool playing = false;
+    bool playing = false;        // the chopper is locked to the host song position (SYNC)
+    double last_ppq = -1;        // host position seen last block
+    int held = 0;                // notes held, to restart the chopper on the first note while the song is stopped
     float chop_gain = 1, mix_gain = 1, gate_coef = 0;
     std::string msg = TR("GUARDAR: nuevo sonido en el banco de usuario", "SAVE: new sound in the user bank");
     std::atomic<uint64_t> changed{0};       // CH_* bits: values the engine changed itself, reported to the host
@@ -608,7 +610,14 @@ void midi(void *p, const uint8_t *m, int len) {
     }
     if (len >= 3) {
         bool on = type == 0x90 && (m[2] & 127);
-        if (on) { s->last_note = m[1] & 127; s->last_preset = s->preset; s->last_play = s->main.play; }
+        if (on) {
+            s->last_note = m[1] & 127; s->last_preset = s->preset; s->last_play = s->main.play;
+            if (!s->playing && s->held == 0) s->beat = 0;   // song stopped: the pattern starts on step 1 with the first note
+            s->held++;
+        } else if (type == 0x80 || type == 0x90) {
+            if (s->held > 0) s->held--;
+        }
+        if (type == 0xB0 && (m[1] == 123 || m[1] == 120)) s->held = 0;   // all notes / sound off
         part_midi(s->main, m, len);
         for (Layer &L : s->lay) {   // a note-on only within the layer's key range; note-offs and controllers always
             int n = m[1] & 127;
@@ -1018,7 +1027,7 @@ int get_param(void *p, const char *k, char *b, int n) {
     if (!std::strcmp(k, "cinfo")) {
         if (!s->chop) return std::snprintf(b, n, TR("CHOPPER APAGADO: sube CHOP", "CHOPPER OFF: turn up CHOP"));
         return std::snprintf(b, n, TR("%s   %.0f BPM   %s   PASO %d", "%s   %.0f BPM   %s   STEP %d"), mutator::divisionNames[clampi(s->cdiv, 0, 5)], s->bpm,
-                             s->playing ? "SYNC" : TR("LIBRE", "FREE"), chop_step(s) + 1);
+                             s->playing ? "SYNC" : TR("CON LA NOTA", "FROM NOTE"), chop_step(s) + 1);
     }
     if (!std::strcmp(k, "kbrange")) {
         if (s->last_note < 0) return std::snprintf(b, n, "-");
@@ -1107,9 +1116,13 @@ float soft_peak(float x) {   // multi-layer mixes: gentle limit above 0.95 (as R
 void song_pos(void *p, double ppq, double bpm, int playing, int frames) {
     (void)frames;
     Inst *s = static_cast<Inst *>(p);
-    if (bpm >= 20 && bpm <= 400) s->bpm = bpm;
-    s->playing = playing != 0;
-    if (playing && ppq >= 0) s->beat = ppq;
+    if (bpm >= 20 && bpm <= 400) s->bpm = bpm;   // the chopper always runs at the host tempo
+    // Locked to the song while it plays. An instance whose own track is idle can report "stopped" while the song runs
+    // (docs/MIDI_TIMING.md), so a position that moves counts as playing too.
+    bool moving = ppq >= 0 && s->last_ppq >= 0 && std::fabs(ppq - s->last_ppq) > 1e-6;
+    s->playing = ppq >= 0 && (playing || moving);
+    if (s->playing) s->beat = ppq;
+    s->last_ppq = ppq;
 }
 
 void render(void *p, int16_t *out, int frames) {
