@@ -1,0 +1,9 @@
+src=hoover:9
+cutoff=0
+attack=0
+release=0
+space=0
+output=55
+tune=-12
+loop=0
+drive=0

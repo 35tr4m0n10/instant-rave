@@ -1,0 +1,13 @@
+src=hoover:5
+cutoff=0
+attack=0
+release=0
+space=20
+output=60
+tune=0
+loop=0
+drive=0
+chop=100
+cdiv=3
+cgate=95
+steps=20,30,40,50,60,70,80,90,100,0,100,0,60,40,100,0

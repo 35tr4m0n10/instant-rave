@@ -1,0 +1,37 @@
+{
+ "name": "Instant Rave!",
+ "vendor": "35tr4m0n10",
+ "uid": "RF93",
+ "version": 2510,
+ "so": "rave93.so",
+ "params": "params.json",
+ "programs": {
+  "param": "preset"
+ },
+ "build": {
+  "root": "..",
+  "sources": [
+   "src/engine.cpp",
+   "src/mutator/engine.cpp",
+   "src/mpc_engine.cpp"
+  ],
+  "cflags": [
+   "-std=gnu++17",
+   "-Isrc",
+   "-D_FILE_OFFSET_BITS=64"
+  ],
+  "libs": [
+   "-lm"
+  ]
+ },
+ "layout": "layout.conf",
+ "art": "html",
+ "defines": {
+  "MODULE_SUBDIR": "\"sounds\"",
+  "HAS_SONG_POS": 1
+ },
+ "targets": [
+  "armv7",
+  "aarch64"
+ ]
+}

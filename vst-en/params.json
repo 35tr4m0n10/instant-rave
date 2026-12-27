@@ -1,0 +1,936 @@
+[
+ {
+  "key": "preset",
+  "name": "Preset",
+  "min": 0,
+  "max": 998,
+  "default": 0,
+  "display": "int",
+  "nudge_pct": 10
+ },
+ {
+  "key": "output",
+  "name": "Output",
+  "min": 0,
+  "max": 100,
+  "default": 100,
+  "unit": "%",
+  "display": "int"
+ },
+ {
+  "key": "cutoff",
+  "name": "Cutoff",
+  "min": -100,
+  "max": 100,
+  "default": 0,
+  "display": "int"
+ },
+ {
+  "key": "attack",
+  "name": "Attack",
+  "min": -100,
+  "max": 100,
+  "default": 0,
+  "display": "int"
+ },
+ {
+  "key": "release",
+  "name": "Release",
+  "min": -100,
+  "max": 100,
+  "default": 0,
+  "display": "int"
+ },
+ {
+  "key": "space",
+  "name": "Space",
+  "min": -100,
+  "max": 100,
+  "default": 0,
+  "display": "int"
+ },
+ {
+  "key": "pname",
+  "name": "Preset Name",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "pinfo",
+  "name": "Preset Info",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "chord",
+  "name": "Chord",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "notes",
+  "name": "Notes",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "cutoff_v",
+  "name": "Cutoff Value",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "attack_v",
+  "name": "Attack Value",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "release_v",
+  "name": "Release Value",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "space_v",
+  "name": "Space Value",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "preset_prev",
+  "name": "Prev Preset",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "momentary": true,
+  "automatable": false,
+  "debounce_ms": 0
+ },
+ {
+  "key": "preset_next",
+  "name": "Next Preset",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "momentary": true,
+  "automatable": false,
+  "debounce_ms": 0
+ },
+ {
+  "key": "keys",
+  "name": "Keyboard",
+  "options": [
+   "OFF",
+   "ON"
+  ],
+  "default": "OFF",
+  "automatable": false
+ },
+ {
+  "key": "kbrange",
+  "name": "Keyboard Range",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_1",
+  "name": "Key W1",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_2",
+  "name": "Key W2",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_3",
+  "name": "Key W3",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_4",
+  "name": "Key W4",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_5",
+  "name": "Key W5",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_6",
+  "name": "Key W6",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_7",
+  "name": "Key W7",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_8",
+  "name": "Key W8",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_9",
+  "name": "Key W9",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_10",
+  "name": "Key W10",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_11",
+  "name": "Key W11",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_12",
+  "name": "Key W12",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_13",
+  "name": "Key W13",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_14",
+  "name": "Key W14",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_15",
+  "name": "Key W15",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_16",
+  "name": "Key W16",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_17",
+  "name": "Key W17",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_18",
+  "name": "Key W18",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_19",
+  "name": "Key W19",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_20",
+  "name": "Key W20",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kw_21",
+  "name": "Key W21",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "ka0_1",
+  "name": "Key A0.1",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "ka0_2",
+  "name": "Key A0.2",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kc0_1",
+  "name": "Key C0.1",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kc0_2",
+  "name": "Key C0.2",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kc0_3",
+  "name": "Key C0.3",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "ka1_1",
+  "name": "Key A1.1",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "ka1_2",
+  "name": "Key A1.2",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kc1_1",
+  "name": "Key C1.1",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kc1_2",
+  "name": "Key C1.2",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kc1_3",
+  "name": "Key C1.3",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "ka2_1",
+  "name": "Key A2.1",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "ka2_2",
+  "name": "Key A2.2",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kc2_1",
+  "name": "Key C2.1",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kc2_2",
+  "name": "Key C2.2",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "kc2_3",
+  "name": "Key C2.3",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "libcat",
+  "name": "Sound Type",
+  "options": [
+   "PADS",
+   "STABS",
+   "SYNTH",
+   "BASS",
+   "FX",
+   "HOOVER"
+  ],
+  "default": "PADS",
+  "automatable": false
+ },
+ {
+  "key": "libpage",
+  "name": "Library Page",
+  "options": [
+   "PAGE 1",
+   "PAGE 2",
+   "PAGE 3",
+   "PAGE 4",
+   "PAGE 5",
+   "PAGE 6",
+   "PAGE 7",
+   "PAGE 8",
+   "PAGE 9",
+   "PAGE 10",
+   "PAGE 11",
+   "PAGE 12"
+  ],
+  "default": "PAGE 1",
+  "automatable": false
+ },
+ {
+  "key": "lib_1",
+  "name": "Library 1",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_2",
+  "name": "Library 2",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_3",
+  "name": "Library 3",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_4",
+  "name": "Library 4",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_5",
+  "name": "Library 5",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_6",
+  "name": "Library 6",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_7",
+  "name": "Library 7",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_8",
+  "name": "Library 8",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_9",
+  "name": "Library 9",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_10",
+  "name": "Library 10",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_11",
+  "name": "Library 11",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_12",
+  "name": "Library 12",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_13",
+  "name": "Library 13",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_14",
+  "name": "Library 14",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_15",
+  "name": "Library 15",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "lib_16",
+  "name": "Library 16",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "libgrp",
+  "name": "Library Group",
+  "options": [
+   "BANK",
+   "USER"
+  ],
+  "default": "BANK",
+  "automatable": false
+ },
+ {
+  "key": "pcat",
+  "name": "Pirate Type",
+  "options": [
+   "BASS",
+   "FX",
+   "STAB",
+   "SYNTH"
+  ],
+  "default": "BASS",
+  "automatable": false
+ },
+ {
+  "key": "ucat",
+  "name": "User Type",
+  "options": [
+   "BASS",
+   "FX",
+   "STAB",
+   "SYNTH"
+  ],
+  "default": "BASS",
+  "automatable": false
+ },
+ {
+  "key": "libpinfo",
+  "name": "Library Page Info",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "libpg_prev",
+  "name": "Library Page Down",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "momentary": true,
+  "automatable": false,
+  "debounce_ms": 0
+ },
+ {
+  "key": "libpg_next",
+  "name": "Library Page Up",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "momentary": true,
+  "automatable": false,
+  "debounce_ms": 0
+ },
+ {
+  "key": "snd_prev",
+  "name": "Previous Sound",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "momentary": true,
+  "automatable": false,
+  "debounce_ms": 0
+ },
+ {
+  "key": "snd_next",
+  "name": "Next Sound",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "momentary": true,
+  "automatable": false,
+  "debounce_ms": 0
+ },
+ {
+  "key": "save",
+  "name": "Save User Preset",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "momentary": true,
+  "automatable": false,
+  "debounce_ms": 0
+ },
+ {
+  "key": "savecat",
+  "name": "Save Type",
+  "options": [
+   "BASS",
+   "FX",
+   "STAB",
+   "SYNTH"
+  ],
+  "default": "SYNTH",
+  "automatable": false
+ },
+ {
+  "key": "savemsg",
+  "name": "Save Message",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "tune",
+  "name": "Tune",
+  "min": -24,
+  "max": 24,
+  "default": 0,
+  "unit": "st",
+  "display": "int"
+ },
+ {
+  "key": "tune_v",
+  "name": "Tune Info",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "loop",
+  "name": "Loop",
+  "options": [
+   "OFF",
+   "ON"
+  ],
+  "default": "OFF"
+ },
+ {
+  "key": "output_v",
+  "name": "Output Info",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "snd",
+  "name": "Sound",
+  "min": 0,
+  "max": 998,
+  "default": 0,
+  "display": "int",
+  "automatable": false,
+  "nudge_pct": 10
+ },
+ {
+  "key": "drive",
+  "name": "Drive",
+  "min": 0,
+  "max": 100,
+  "default": 0,
+  "unit": "%",
+  "display": "int"
+ },
+ {
+  "key": "drive_v",
+  "name": "Drive Info",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "chop",
+  "name": "Chopper",
+  "min": 0,
+  "max": 100,
+  "default": 0,
+  "unit": "%",
+  "display": "int"
+ },
+ {
+  "key": "cdiv",
+  "name": "Chopper Division",
+  "options": [
+   "1/4",
+   "1/8",
+   "1/8T",
+   "1/16",
+   "1/16T",
+   "1/32"
+  ],
+  "default": "1/16"
+ },
+ {
+  "key": "swing",
+  "name": "Chopper Swing",
+  "min": 0,
+  "max": 70,
+  "default": 0,
+  "unit": "%",
+  "display": "int"
+ },
+ {
+  "key": "cgate",
+  "name": "Chopper Gate",
+  "min": 5,
+  "max": 100,
+  "default": 95,
+  "unit": "%",
+  "display": "int"
+ },
+ {
+  "key": "cpat",
+  "name": "Chopper Pattern",
+  "options": [
+   "BASE",
+   "MENTASM",
+   "ALL",
+   "TRANCE",
+   "OFFBEAT",
+   "SYNCOPA"
+  ],
+  "default": "BASE",
+  "automatable": false
+ },
+ {
+  "key": "chop_v",
+  "name": "Chopper Info",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "swing_v",
+  "name": "Swing Info",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "cgate_v",
+  "name": "Gate Info",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "cinfo",
+  "name": "Chopper Status",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_1",
+  "name": "Step 1",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_2",
+  "name": "Step 2",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_3",
+  "name": "Step 3",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_4",
+  "name": "Step 4",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_5",
+  "name": "Step 5",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_6",
+  "name": "Step 6",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_7",
+  "name": "Step 7",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_8",
+  "name": "Step 8",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_9",
+  "name": "Step 9",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_10",
+  "name": "Step 10",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_11",
+  "name": "Step 11",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_12",
+  "name": "Step 12",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_13",
+  "name": "Step 13",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_14",
+  "name": "Step 14",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_15",
+  "name": "Step 15",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "stp_16",
+  "name": "Step 16",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "cstep",
+  "name": "Chopper Edit Step",
+  "min": 1,
+  "max": 16,
+  "default": 1,
+  "display": "int"
+ },
+ {
+  "key": "clevel",
+  "name": "Chopper Step Level",
+  "min": 0,
+  "max": 100,
+  "default": 100,
+  "unit": "%",
+  "display": "int"
+ },
+ {
+  "key": "cstep_v",
+  "name": "Chopper Step Info",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ },
+ {
+  "key": "clevel_v",
+  "name": "Chopper Level Info",
+  "display": "string",
+  "live": true,
+  "automatable": false
+ }
+]

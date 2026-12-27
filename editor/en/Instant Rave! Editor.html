@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Instant Rave! Editor</title>
+<style>
+  :root { --bg:#0d0b14; --panel:#1a1626; --line:#2e2840; --pink:#ff2bd6; --green:#39ff14; --yellow:#f5ff00; --text:#ece8f5; --dim:#9a92b0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:14px 22px; background:linear-gradient(90deg,#2a0f2a,#0f1a2a); border-bottom:2px solid var(--pink); }
+  header h1 { margin:0; font-size:26px; letter-spacing:1px; color:var(--yellow); text-shadow:0 0 8px rgba(245,255,0,.35); }
+  header h1 span { color:var(--pink); }
+  header .grow { flex:1; }
+  #folder { color:var(--dim); font-size:13px; max-width:520px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #folder.ok { color:var(--green); }
+  button { background:var(--pink); color:#fff; border:0; border-radius:6px; padding:8px 14px; font:600 14px inherit; font-family:inherit; cursor:pointer; }
+  button:hover { filter:brightness(1.15); }
+  button.sec { background:#3a3150; }
+  button.small { padding:4px 9px; font-size:13px; }
+  button.icon { background:transparent; color:var(--text); padding:2px 6px; font-size:16px; }
+  button.icon:hover { color:var(--pink); }
+  button:disabled { opacity:.4; cursor:default; filter:none; }
+  main { padding:18px 22px 60px; max-width:1180px; margin:0 auto; }
+  .help { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 18px; color:var(--dim); }
+  .help b { color:var(--text); }
+  .help ol { margin:6px 0 0 18px; padding:0; }
+  .tabs { display:flex; gap:6px; margin:18px 0 0; }
+  .tabs button { background:var(--panel); color:var(--dim); border-radius:8px 8px 0 0; padding:9px 18px; }
+  .tabs button.on { background:var(--pink); color:#fff; }
+  section.card { background:var(--panel); border:1px solid var(--line); border-radius:0 10px 10px 10px; padding:16px 18px; }
+  h2 { font-size:17px; margin:18px 0 8px; color:var(--yellow); }
+  h2:first-child { margin-top:0; }
+  #drop { border:2px dashed var(--pink); border-radius:10px; padding:26px; text-align:center; color:var(--dim); cursor:pointer; }
+  #drop.over { background:rgba(255,43,214,.12); color:var(--text); }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:12px; color:var(--dim); font-weight:600; padding:6px; border-bottom:1px solid var(--line); }
+  td { padding:5px 6px; border-bottom:1px solid #221d31; vertical-align:middle; }
+  input[type=text], input[type=number], select { background:#0f0c18; color:var(--text); border:1px solid var(--line); border-radius:5px; padding:5px 7px; font:14px inherit; font-family:inherit; }
+  input[type=text] { width:100%; }
+  input[type=number] { width:64px; }
+  .warn { color:var(--yellow); font-size:12px; }
+  .muted { color:var(--dim); font-size:13px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:20px; background:#2a2340; font-size:12px; color:var(--dim); }
+  .filters button { background:#2a2340; color:var(--dim); }
+  .filters button.on { background:var(--green); color:#000; }
+  #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#000; border:1px solid var(--green); color:var(--green); padding:10px 18px; border-radius:8px; display:none; max-width:80%; }
+  #toast.err { border-color:var(--pink); color:var(--pink); }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>INSTANT <span>RAVE!</span> EDITOR</h1>
+  <div class="grow"></div>
+  <div id="folder">No plugin open</div>
+  <button id="open">Open plugin…</button>
+</header>
+<main>
+  <div class="help" id="help">
+    <b>Getting started.</b> Click <b>Open plugin…</b> and choose the <b>35tr4m0n10 - VST - Instant Rave!</b> folder. It can be on:
+    <ol>
+      <li><b>Your Force or MPC over wifi:</b> in the Finder, Go &gt; Connect to Server (⌘K), type <code>smb://&lt;your machine IP&gt;/SDCard</code> and connect as guest (sharing must be enabled on the machine). The folder is in <i>VST2 Plugins</i>.</li>
+      <li><b>A USB stick or SD card</b> with the <i>VST2 Plugins</i> folder (for machines without wifi).</li>
+      <li><b>A copy on your computer</b>, to prepare the sounds and copy them over later.</li>
+    </ol>
+    Changes show up on the machine when the plugin is reloaded (remove it from the track and add it again, or reopen the project).
+  </div>
+  <div id="nochrome" class="help hidden" style="border-color:var(--pink);color:var(--pink)">This browser cannot save to folders. Open this file with <b>Google Chrome</b>.</div>
+
+  <div id="app" class="hidden">
+    <div class="tabs"><button data-tab="snd" class="on">SOUNDS</button><button data-tab="usr">MY PRESETS</button></div>
+    <section class="card" id="tab-snd">
+      <h2>Add new sounds</h2>
+      <div id="drop">Drop your audio files here (WAV, AIFF, MP3, FLAC…) or <u>click to choose them</u></div>
+      <input type="file" id="pick" multiple accept="audio/*,.wav,.aif,.aiff,.mp3,.flac,.ogg,.m4a" class="hidden">
+      <div id="newbox" class="hidden">
+        <table><thead><tr><th></th><th style="width:34%">Name</th><th>Category</th><th>Root note</th><th>Length</th><th></th></tr></thead><tbody id="newlist"></tbody></table>
+        <div class="row">
+          <label><input type="checkbox" id="trim" checked> Trim silence at the start</label>
+          <label><input type="checkbox" id="norm" checked> Normalize volume</label>
+          <div class="grow" style="flex:1"></div>
+          <button class="sec" id="clearnew">Clear list</button>
+          <button id="addall">Add to plugin</button>
+        </div>
+        <div class="muted">The root note is the key where the sound plays at its original pitch. The app detects it, but it can miss on chords or noises: listen and correct it if needed. The machine's PRESET menu shows about 16 characters of the name.</div>
+      </div>
+      <h2>Plugin sounds <span class="pill" id="count"></span></h2>
+      <div class="row filters" id="filters"></div>
+      <table><thead><tr><th></th><th style="width:40%">Name</th><th>Category</th><th>Root note</th><th></th></tr></thead><tbody id="sndlist"></tbody></table>
+      <div class="muted" style="margin-top:8px">The 160 factory sounds and the 12 HOOVER patches are built in and can't be changed; only samples are listed here.</div>
+    </section>
+    <section class="card hidden" id="tab-usr">
+      <h2>Presets saved with SAVE</h2>
+      <div class="muted">You can rename them, change their values or delete them. Knobs go from -100 to 100 (an offset on the original sound), TUNE is in semitones and OUTPUT goes from 0 to 100. Layers and chopper settings are kept.</div>
+      <table style="margin-top:8px"><thead><tr><th style="width:22%">Name</th><th>Cat.</th><th>Sound</th><th>CUTOFF</th><th>ATTACK</th><th>RELEASE</th><th>SPACE</th><th>TUNE</th><th>DRIVE</th><th>OUTPUT</th><th>LOOP</th><th></th></tr></thead><tbody id="usrlist"></tbody></table>
+      <div id="nousr" class="muted hidden" style="margin-top:10px">No user presets yet. Make them on the machine with the SAVE button.</div>
+    </section>
+  </div>
+</main>
+<div id="toast"></div>
+<script>
+'use strict';
+const CATS = ['Bass', 'FX', 'Stab', 'Synth'];
+const CAT_LABEL = { Bass: 'BASS', FX: 'FX', Stab: 'STAB', Synth: 'SYNTH' };
+const NOTE = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const FACTORY = 172, MENU_SLOTS = 999;   // 160 factory presets + 12 HOOVER patches
+const HOOVER = ['Alpha Classic', 'Stack Hoover', 'Hybrid 93', 'Rave Scream', 'Dive Bomb', 'Amen Chop', 'Dark Roller', 'Wide Signal', 'Mentasm 91', 'Dark Mentasm', 'Mutated Mentasm', 'Mentasm Chop'];
+const noteName = n => NOTE[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let root = null, pirate = null, user = null;   // directory handles: plugin, sounds/Pirate, sounds/User
+let roots = new Map();                           // "Cat/File.wav" -> MIDI note
+let samples = [], presets = [], pending = [], filter = 'All';
+let actx = null, playing = null;
+
+function toast(msg, err) {
+  const t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', err ? 6000 : 3000);
+}
+function ctx() { if (!actx) actx = new AudioContext({ sampleRate: 44100 }); return actx; }
+function stop() { if (playing) { try { playing.stop(); } catch (e) {} playing = null; } }
+function play(buf) { stop(); const c = ctx(); c.resume(); const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.start(); playing = s; }
+function cleanName(s) { return s.replace(/\.[^.]+$/, '').replace(/[\/\\:*?"<>|\x00-\x1f]/g, ' ').replace(/^[.\s]+/, '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Sound'; }
+function guessCat(n) {
+  n = n.toLowerCase();
+  if (/bass|sub\b|808|reese/.test(n)) return 'Bass';
+  if (/\bfx|sfx|noise|riser|sweep|zap|impact|siren|laser|vox|voice|scratch/.test(n)) return 'FX';
+  if (/stab|hit|chord|orch|brass|organ/.test(n)) return 'Stab';
+  return 'Synth';
+}
+function noteSelect(val, cls) {
+  let h = `<select class="${cls}">`;
+  for (let n = 24; n <= 96; n++) h += `<option value="${n}"${n === val ? ' selected' : ''}>${noteName(n)}</option>`;
+  return h + '</select>';
+}
+function catSelect(val, cls) { return `<select class="${cls}">` + CATS.map(c => `<option value="${c}"${c === val ? ' selected' : ''}>${CAT_LABEL[c]}</option>`).join('') + '</select>'; }
+
+// ---------- pitch: YIN on the loudest part of the first two seconds ----------
+function detectNote(buf) {
+  const sr = buf.sampleRate, n = Math.min(buf.length, sr * 2);
+  const mono = new Float32Array(n);
+  for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / buf.numberOfChannels; }
+  const W = 4096, maxTau = Math.floor(sr / 30), minTau = Math.floor(sr / 2000);
+  if (n < W + maxTau) return 60;
+  let best = 0, bestE = -1;
+  for (let s = Math.floor(sr * 0.03); s + W + maxTau <= n; s += 1024) {
+    let e = 0; for (let i = s; i < s + W; i += 4) e += mono[i] * mono[i];
+    if (e > bestE) { bestE = e; best = s; }
+  }
+  const d = new Float32Array(maxTau + 1), cmnd = new Float32Array(maxTau + 1);
+  for (let t = 1; t <= maxTau; t++) { let sum = 0; for (let i = 0; i < W; i++) { const v = mono[best + i] - mono[best + i + t]; sum += v * v; } d[t] = sum; }
+  let run = 0, tau = -1;
+  cmnd[0] = 1;
+  for (let t = 1; t <= maxTau; t++) { run += d[t]; cmnd[t] = run ? d[t] * t / run : 1; }
+  for (let t = minTau; t < maxTau; t++) if (cmnd[t] < 0.15) { while (t + 1 < maxTau && cmnd[t + 1] < cmnd[t]) t++; tau = t; break; }
+  if (tau < 0) { let m = 1e9; for (let t = minTau; t <= maxTau; t++) if (cmnd[t] < m) { m = cmnd[t]; tau = t; } }
+  const a = cmnd[tau - 1] || cmnd[tau], b = cmnd[tau], c = cmnd[tau + 1] || cmnd[tau];
+  const off = (a + c - 2 * b) ? (a - c) / (2 * (a + c - 2 * b)) : 0;
+  const f = sr / (tau + off);
+  const midi = Math.round(69 + 12 * Math.log2(f / 440));
+  return Math.max(24, Math.min(96, midi));
+}
+
+// ---------- WAV writer: 16-bit, 44.1 kHz, mono or stereo ----------
+function encodeWav(buf, trim, norm) {
+  const ch = Math.min(2, buf.numberOfChannels), sr = buf.sampleRate;
+  const data = [];
+  for (let c = 0; c < ch; c++) data.push(buf.getChannelData(c));
+  if (buf.numberOfChannels > 2) {   // mix extra channels into L/R
+    for (let c = 2; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < buf.length; i++) data[c % 2][i] += d[i]; }
+  }
+  let start = 0, end = buf.length, peak = 0;
+  if (trim) {
+    const th = 0.003;   // about -50 dBFS
+    outer: for (let i = 0; i < buf.length; i++) for (let c = 0; c < ch; c++) if (Math.abs(data[c][i]) > th) { start = Math.max(0, i - Math.floor(sr * 0.002)); break outer; }
+  }
+  for (let c = 0; c < ch; c++) for (let i = start; i < end; i++) peak = Math.max(peak, Math.abs(data[c][i]));
+  const gain = norm && peak > 0 ? 0.944 / peak : (peak > 1 ? 1 / peak : 1);
+  const frames = end - start, bytes = frames * ch * 2;
+  const out = new DataView(new ArrayBuffer(44 + bytes));
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); out.setUint32(4, 36 + bytes, true); str(8, 'WAVE'); str(12, 'fmt ');
+  out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, ch, true); out.setUint32(24, sr, true);
+  out.setUint32(28, sr * ch * 2, true); out.setUint16(32, ch * 2, true); out.setUint16(34, 16, true);
+  str(36, 'data'); out.setUint32(40, bytes, true);
+  let o = 44;
+  for (let i = start; i < end; i++) for (let c = 0; c < ch; c++) {
+    const v = Math.max(-1, Math.min(1, data[c][i] * gain)); out.setInt16(o, Math.round(v * 32767), true); o += 2;
+  }
+  return new Blob([out.buffer], { type: 'audio/wav' });
+}
+
+// ---------- files ----------
+async function exists(dir, name) { try { await dir.getFileHandle(name); return true; } catch (e) { return false; } }
+async function writeFile(dir, name, blob) { const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(blob); await w.close(); }
+async function readText(dir, name) { try { return await (await (await dir.getFileHandle(name)).getFile()).text(); } catch (e) { return null; } }
+async function freeName(dir, base, ext) {
+  let n = base + ext, i = 2;
+  while (await exists(dir, n)) n = `${base} ${i++}${ext}`;
+  return n;
+}
+async function saveRoots() {
+  const lines = [...roots.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { sensitivity: 'base' })).map(([k, v]) => `${k}\t${v}`);
+  await writeFile(pirate, 'roots.txt', new Blob([lines.join('\n') + '\n']));
+}
+async function listDir(dir, ext) {
+  const out = [];
+  for await (const [name, h] of dir.entries()) if (h.kind === 'file' && !name.startsWith('.') && name.toLowerCase().endsWith(ext)) out.push(name);
+  return out.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+}
+
+async function openPlugin(handle) {
+  let sounds = null;
+  try { sounds = await handle.getDirectoryHandle('sounds'); } catch (e) {}
+  if (!sounds && handle.name === 'sounds') sounds = handle;
+  if (!sounds) {   // maybe they picked "VST2 Plugins"
+    try { const p = await handle.getDirectoryHandle('35tr4m0n10 - VST - Instant Rave!'); sounds = await p.getDirectoryHandle('sounds'); handle = p; } catch (e) {}
+  }
+  if (!sounds) { toast('That is not the plugin folder. Choose "35tr4m0n10 - VST - Instant Rave!".', true); return; }
+  if (handle.queryPermission && (await handle.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await handle.requestPermission({ mode: 'readwrite' })) !== 'granted') {
+    toast('No permission to save in that folder.', true); return;
+  }
+  root = handle;
+  pirate = await sounds.getDirectoryHandle('Pirate', { create: true });
+  user = await sounds.getDirectoryHandle('User', { create: true });
+  for (const c of CATS) { await pirate.getDirectoryHandle(c, { create: true }); await user.getDirectoryHandle(c, { create: true }); }
+  $('folder').textContent = 'Open: ' + handle.name; $('folder').className = 'ok';
+  $('help').classList.add('hidden'); $('app').classList.remove('hidden');
+  await reload();
+}
+
+async function reload() {
+  roots = new Map();
+  const txt = await readText(pirate, 'roots.txt');
+  if (txt) for (const line of txt.split(/\r?\n/)) { const t = line.split('\t'); if (t.length >= 2) roots.set(t[0], parseInt(t[1], 10)); }
+  samples = [];
+  for (const c of CATS) for (const f of await listDir(await pirate.getDirectoryHandle(c), '.wav')) {
+    const rel = `${c}/${f}`; samples.push({ cat: c, file: f, name: f.slice(0, -4), rel, root: roots.has(rel) ? roots.get(rel) : 60 });
+  }
+  presets = [];
+  for (const c of CATS) {
+    const d = await user.getDirectoryHandle(c);
+    for (const f of await listDir(d, '.rgp')) {
+      const v = { cutoff: 0, attack: 0, release: 0, space: 0, output: 100, tune: 0, loop: 0, drive: 0, src: '' }, extra = [];
+      for (const line of ((await readText(d, f)) || '').split(/\r?\n/)) {
+        const i = line.indexOf('='); if (i <= 0) continue;
+        const k = line.slice(0, i), x = line.slice(i + 1);
+        if (k === 'src') v.src = x; else if (k in v) v[k] = parseInt(x, 10) || 0; else extra.push([k, x]);   // chopper, layers: kept as they are
+      }
+      presets.push({ cat: c, file: f, name: f.slice(0, -4), v, extra });
+    }
+  }
+  render();
+}
+
+// ---------- rendering ----------
+function render() {
+  const used = FACTORY + samples.length + presets.length;
+  $('count').textContent = `${samples.length} samples · ${presets.length} user presets · ${Math.max(0, MENU_SLOTS - used)} menu slots left`;
+  $('filters').innerHTML = ['All', ...CATS].map(c => `<button class="small${c === filter ? ' on' : ''}" data-f="${c}">${c === 'All' ? 'ALL' : CAT_LABEL[c]} (${c === 'All' ? samples.length : samples.filter(s => s.cat === c).length})</button>`).join('');
+  const rows = samples.filter(s => filter === 'All' || s.cat === filter);
+  $('sndlist').innerHTML = rows.map(s => `<tr data-rel="${esc(s.rel)}">
+      <td><button class="icon play" title="Listen">▶</button></td>
+      <td><input type="text" class="ren" value="${esc(s.name)}">${s.name.length > 16 ? '<div class="warn">Will be cut short on the machine</div>' : ''}</td>
+      <td>${catSelect(s.cat, 'mv')}</td>
+      <td>${noteSelect(s.root, 'rt')}</td>
+      <td><button class="icon del" title="Delete">🗑</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No samples in this category.</td></tr>';
+  $('newbox').classList.toggle('hidden', !pending.length);
+  $('newlist').innerHTML = pending.map((p, i) => `<tr data-i="${i}">
+      <td><button class="icon pplay" title="Listen">▶</button></td>
+      <td><input type="text" class="pname" value="${esc(p.name)}">${p.name.length > 16 ? '<div class="warn">Will be cut short on the machine</div>' : ''}</td>
+      <td>${catSelect(p.cat, 'pcat')}</td>
+      <td>${noteSelect(p.root, 'proot')}</td>
+      <td class="muted">${p.buf.duration.toFixed(1)} s</td>
+      <td><button class="icon pdel" title="Remove from list">✕</button></td></tr>`).join('');
+  $('addall').textContent = `Add ${pending.length} to plugin`;
+  $('nousr').classList.toggle('hidden', presets.length > 0);
+  $('usrlist').innerHTML = presets.map((p, i) => {
+    const src = p.v.src.startsWith('pirate:') ? p.v.src.slice(7).replace(/\.wav$/i, '') : p.v.src.startsWith('factory:') ? 'Factory ' + (parseInt(p.v.src.slice(8), 10) + 1)
+      : p.v.src.startsWith('hoover:') ? 'Hoover ' + HOOVER[parseInt(p.v.src.slice(7), 10)] : p.v.src;
+    const ex = Object.fromEntries(p.extra || []);
+    const extras = [(+ex.chop ? 'chopper ' + ex.chop + '%' : ''), (+ex.lb_on ? 'layer B' : ''), (+ex.lc_on ? 'layer C' : '')].filter(Boolean).join(', ');
+    const num = (k, lo, hi) => `<td><input type="number" class="uv" data-k="${k}" min="${lo}" max="${hi}" value="${p.v[k]}"></td>`;
+    return `<tr data-i="${i}"><td><input type="text" class="uname" value="${esc(p.name)}"></td><td>${catSelect(p.cat, 'ucat')}</td><td class="muted">${esc(src)}${extras ? '<div class="warn">' + esc(extras) + '</div>' : ''}</td>
+      ${num('cutoff', -100, 100)}${num('attack', -100, 100)}${num('release', -100, 100)}${num('space', -100, 100)}${num('tune', -24, 24)}${num('drive', 0, 100)}${num('output', 0, 100)}
+      <td><input type="checkbox" class="uloop"${p.v.loop ? ' checked' : ''}></td>
+      <td style="white-space:nowrap"><button class="small usave">Save</button> <button class="icon udel" title="Delete">🗑</button></td></tr>`;
+  }).join('');
+}
+
+// ---------- adding ----------
+async function addFiles(files) {
+  const c = ctx();
+  for (const f of files) {
+    try {
+      const buf = await c.decodeAudioData(await f.arrayBuffer());
+      const name = cleanName(f.name);
+      pending.push({ name, cat: guessCat(name), root: detectNote(buf), buf });
+    } catch (e) { toast(`Can't read "${f.name}". Is it an audio file?`, true); }
+  }
+  render();
+}
+async function addAll() {
+  if (!pending.length) return;
+  const used = FACTORY + samples.length + presets.length;
+  if (used + pending.length > MENU_SLOTS) { toast(`They don't fit: ${MENU_SLOTS - used} menu slots left.`, true); return; }
+  $('addall').disabled = true;
+  try {
+    for (const p of pending) {
+      const dir = await pirate.getDirectoryHandle(p.cat);
+      const file = await freeName(dir, cleanName(p.name), '.wav');
+      await writeFile(dir, file, encodeWav(p.buf, $('trim').checked, $('norm').checked));
+      roots.set(`${p.cat}/${file}`, p.root);
+    }
+    await saveRoots();
+    toast(`${pending.length} sounds added. Reload the plugin on the machine to see them.`);
+    pending = [];
+    await reload();
+  } catch (e) { toast('Save error: ' + e.message, true); }
+  $('addall').disabled = false;
+}
+
+// ---------- editing existing samples ----------
+async function fixRefs(oldRel, newRel) {   // user presets that point at a renamed or moved sample
+  for (const p of presets) {
+    let hit = false;
+    if (p.v.src === 'pirate:' + oldRel) { p.v.src = 'pirate:' + newRel; hit = true; }
+    for (const e of p.extra || []) if ((e[0] === 'lb_src' || e[0] === 'lc_src') && e[1] === 'pirate:' + oldRel) { e[1] = 'pirate:' + newRel; hit = true; }   // layers
+    if (hit && newRel) await writePreset(p, p.cat, p.file);
+  }
+}
+async function moveSample(s, cat, name) {
+  const from = await pirate.getDirectoryHandle(s.cat), to = await pirate.getDirectoryHandle(cat);
+  const file = await freeName(to, cleanName(name), '.wav');
+  const blob = await (await from.getFileHandle(s.file)).getFile();
+  await writeFile(to, file, blob);
+  await from.removeEntry(s.file);
+  const newRel = `${cat}/${file}`;
+  roots.delete(s.rel); roots.set(newRel, s.root);
+  await saveRoots();
+  await fixRefs(s.rel, newRel);
+  await reload();
+}
+async function sampleBuffer(s) {
+  const f = await (await (await pirate.getDirectoryHandle(s.cat)).getFileHandle(s.file)).getFile();
+  return ctx().decodeAudioData(await f.arrayBuffer());
+}
+
+// ---------- user presets ----------
+async function writePreset(p, cat, file) {
+  const v = p.v, txt = `src=${v.src}\ncutoff=${v.cutoff}\nattack=${v.attack}\nrelease=${v.release}\nspace=${v.space}\noutput=${v.output}\ntune=${v.tune}\nloop=${v.loop}\ndrive=${v.drive}\n` +
+    (p.extra || []).map(([k, x]) => `${k}=${x}\n`).join('');
+  await writeFile(await user.getDirectoryHandle(cat), file, new Blob([txt]));
+}
+
+// ---------- events ----------
+$('open').onclick = async () => {
+  try { await openPlugin(await window.showDirectoryPicker({ id: 'instantrave', mode: 'readwrite' })); }
+  catch (e) { if (e.name !== 'AbortError') toast('Could not open: ' + e.message, true); }
+};
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('tab-snd').classList.toggle('hidden', b.dataset.tab !== 'snd'); $('tab-usr').classList.toggle('hidden', b.dataset.tab !== 'usr');
+});
+const drop = $('drop');
+drop.onclick = () => $('pick').click();
+$('pick').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = async e => {
+  e.preventDefault(); drop.classList.remove('over');
+  const files = [];
+  async function walk(entry) {   // folders dropped too
+    if (entry.isFile) files.push(await new Promise(r => entry.file(r)));
+    else if (entry.isDirectory) { const rd = entry.createReader(); let batch; do { batch = await new Promise(r => rd.readEntries(r)); for (const x of batch) await walk(x); } while (batch.length); }
+  }
+  for (const it of e.dataTransfer.items) { const en = it.webkitGetAsEntry && it.webkitGetAsEntry(); if (en) await walk(en); else if (it.getAsFile()) files.push(it.getAsFile()); }
+  addFiles(files.filter(f => !f.name.startsWith('.')));
+};
+$('clearnew').onclick = () => { pending = []; render(); };
+$('addall').onclick = addAll;
+$('filters').onclick = e => { const f = e.target.dataset.f; if (f) { filter = f; render(); } };
+$('newlist').addEventListener('click', e => {
+  const tr = e.target.closest('tr'); if (!tr) return; const p = pending[+tr.dataset.i];
+  if (e.target.classList.contains('pplay')) play(p.buf);
+  if (e.target.classList.contains('pdel')) { pending.splice(+tr.dataset.i, 1); render(); }
+});
+$('newlist').addEventListener('change', e => {
+  const tr = e.target.closest('tr'); if (!tr) return; const p = pending[+tr.dataset.i];
+  if (e.target.classList.contains('pname')) { p.name = cleanName(e.target.value); render(); }
+  if (e.target.classList.contains('pcat')) p.cat = e.target.value;
+  if (e.target.classList.contains('proot')) p.root = +e.target.value;
+});
+$('sndlist').addEventListener('click', async e => {
+  const tr = e.target.closest('tr'); if (!tr) return; const s = samples.find(x => x.rel === tr.dataset.rel); if (!s) return;
+  try {
+    if (e.target.classList.contains('play')) play(await sampleBuffer(s));
+    if (e.target.classList.contains('del')) {
+      const refs = presets.filter(p => p.v.src === 'pirate:' + s.rel).length;
+      if (!confirm(`Delete "${s.name}" from the plugin?` + (refs ? `\n\n${refs} user preset(s) use it and will stop sounding.` : '') + '\n\nThis can\'t be undone.')) return;
+      await (await pirate.getDirectoryHandle(s.cat)).removeEntry(s.file);
+      roots.delete(s.rel); await saveRoots(); toast(`"${s.name}" deleted.`); await reload();
+    }
+  } catch (err) { toast('Error: ' + err.message, true); }
+});
+$('sndlist').addEventListener('change', async e => {
+  const tr = e.target.closest('tr'); if (!tr) return; const s = samples.find(x => x.rel === tr.dataset.rel); if (!s) return;
+  try {
+    if (e.target.classList.contains('ren')) { const n = cleanName(e.target.value); if (n !== s.name) { await moveSample(s, s.cat, n); toast('Renamed.'); } }
+    if (e.target.classList.contains('mv')) { await moveSample(s, e.target.value, s.name); toast(`Moved to ${CAT_LABEL[e.target.value]}.`); }
+    if (e.target.classList.contains('rt')) { s.root = +e.target.value; roots.set(s.rel, s.root); await saveRoots(); toast(`Root note of "${s.name}": ${noteName(s.root)}.`); }
+  } catch (err) { toast('Error: ' + err.message, true); }
+});
+$('usrlist').addEventListener('click', async e => {
+  const tr = e.target.closest('tr'); if (!tr) return; const p = presets[+tr.dataset.i];
+  try {
+    if (e.target.classList.contains('usave')) {
+      for (const inp of tr.querySelectorAll('.uv')) { const lo = +inp.min, hi = +inp.max; p.v[inp.dataset.k] = Math.max(lo, Math.min(hi, parseInt(inp.value, 10) || 0)); }
+      p.v.loop = tr.querySelector('.uloop').checked ? 1 : 0;
+      const cat = tr.querySelector('.ucat').value, name = cleanName(tr.querySelector('.uname').value);
+      if (cat !== p.cat || name !== p.name) {
+        const file = await freeName(await user.getDirectoryHandle(cat), name, '.rgp');
+        await writePreset(p, cat, file);
+        await (await user.getDirectoryHandle(p.cat)).removeEntry(p.file);
+      } else await writePreset(p, p.cat, p.file);
+      toast(`Preset "${name}" saved.`); await reload();
+    }
+    if (e.target.classList.contains('udel')) {
+      if (!confirm(`Delete the preset "${p.name}"?\n\nThis can\'t be undone.`)) return;
+      await (await user.getDirectoryHandle(p.cat)).removeEntry(p.file); toast('Preset deleted.'); await reload();
+    }
+  } catch (err) { toast('Error: ' + err.message, true); }
+});
+
+if (!window.showDirectoryPicker) { $('nochrome').classList.remove('hidden'); $('open').disabled = true; }
+// Self-test hook (no effect in normal use): window.__ir gives the test harness the internals.
+window.__ir = { openPlugin, addFiles, addAll, reload, moveSample, detectNote, encodeWav, get samples() { return samples; }, get pending() { return pending; }, get presets() { return presets; }, writePreset };
+</script>
+</body>
+</html>

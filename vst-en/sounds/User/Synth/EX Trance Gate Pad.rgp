@@ -1,0 +1,13 @@
+src=factory:5
+cutoff=0
+attack=0
+release=0
+space=30
+output=100
+tune=0
+loop=0
+drive=0
+chop=100
+cdiv=3
+cgate=60
+steps=100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100
