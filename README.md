@@ -13,7 +13,9 @@ editable step levels, a user preset bank and a browser editor to load your own s
   Tap a step to switch it off or back on; STEP and STEP LEVEL (also on Q-Links 5 and 6) set any step from 0 to 100.
   It follows the MPC/Force song position and tempo while the song plays; when stopped it starts on step 1 with the first note.
 - SAVE: your own presets in a USER bank (plain text `.rgp` files), including the chopper and its steps.
-- Program Change selects sounds (bank select CC0 for the higher banks).
+- Program Change selects sounds (bank select CC0 for the higher banks). CC0 16-23 + PC picks the sound by its slot in the
+  PRESET menu: slot = (CC0 - 16) x 128 + PC. A Program Change for the sound already playing is ignored, so the knobs keep
+  their settings when a clip sends it on every loop.
 - `editor/en/Instant Rave! Editor.html`: a Chrome page that adds your own audio (WAV, AIFF, MP3, FLAC...) to the
   plugin folder, detects the root note, and edits or deletes user presets.
 - 12 example presets ("EX ...") in the USER bank.
@@ -24,7 +26,7 @@ editable step levels, a user preset bank and a browser editor to load your own s
 
 ## Install
 Download the zip for your machine from [Releases](../../releases):
-- `Instant-Rave-<version>-mpc-armv7.zip`: Gen1 (Force, MPC Live / Live II, One, X, Key 61). Runs on a Force. The chopper sync that is new in 2.5.2 has only been tested off the device so far.
+- `Instant-Rave-<version>-mpc-armv7.zip`: Gen1 (Force, MPC Live / Live II, One, X, Key 61). Runs on a Force. The chopper sync (2.5.2) and the sounds picked by menu slot (2.5.3) have only been tested off the device so far.
 - `Instant-Rave-<version>-mpc-aarch64.zip`: Gen2 (MPC Live III, One and Key 37 2nd generation). Not tested on hardware yet.
 
 Install it with the OpenMPC Plugin Manager, or copy the `portable/35tr4m0n10 - VST - Instant Rave!` folder into

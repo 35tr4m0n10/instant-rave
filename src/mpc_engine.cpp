@@ -15,6 +15,7 @@
 //   bank 2: PC n -> pirate sound n (0-127)    bank 3: PC n -> pirate sound 128+n
 //   bank 4: PC n -> user preset n             (pirate/user numbering: BASS, FX, STAB, SYNTH, each sorted by name)
 //   bank 5: PC 0-11 -> HOOVER patch n
+//   banks 16-23: slot (bank-16)*128+PC of MPC's PRESET menu (as get_param("preset:<n>")); a PC for the sound already playing is ignored
 extern "C" {
 #include "engine.h"
 }
@@ -590,22 +591,17 @@ void *create(const char *data_dir) {
 }
 void destroy(void *p) { delete static_cast<Inst *>(p); }
 
+bool pc_pick(Inst *s, int bank, int pc);
 void midi(void *p, const uint8_t *m, int len) {
     Inst *s = static_cast<Inst *>(p);
     if (len < 1) return;
     const uint8_t type = m[0] & 0xF0;
     if (type == 0xC0 && len >= 2) {                       // Program Change
-        int pc = m[1] & 127;
-        bool ok = true;
-        if (s->bank <= 1) select_factory(s, s->bank * 128 + pc);
-        else if (s->bank <= 3) ok = select_pirate(s, (s->bank - 2) * 128 + pc);
-        else if (s->bank == 4) ok = select_user(s, pc);
-        else { ok = pc < HOOVER_N; if (ok) select_hoover(s, pc); }
-        if (ok) after_pick(s);
+        pc_pick(s, s->bank, m[1] & 127);
         return;
     }
-    if (type == 0xB0 && len >= 3 && m[1] == 0) {          // Bank Select MSB
-        s->bank = clampi(m[2] & 127, 0, 5);
+    if (type == 0xB0 && len >= 3 && m[1] == 0) {          // Bank Select MSB (0-5 by source, 16-23 by PRESET menu slot)
+        s->bank = m[2] & 127;
         return;
     }
     if (len >= 3) {
@@ -719,6 +715,26 @@ int menu_pos(const Inst *s) {
         for (size_t i = 0; i < v.size(); i++) if (v[i] == cur_code(s)) return (int)i;
     }
     return bank_pos(s);
+}
+// Program Change: banks 0-5 by source (see the top of this file); banks 16-23 by slot in MPC's PRESET menu,
+// slot = (bank - 16) * 128 + PC, the same numbering as get_param("preset:<n>"). Any other bank acts as bank 5.
+// A PC for the sound already playing does nothing, so a clip that sends it on every loop keeps the knob settings.
+bool pc_pick(Inst *s, int bank, int pc) {
+    int code;
+    if (bank >= 16 && bank <= 23) {
+        std::vector<int> v = menu_seq(s);
+        int slot = (bank - 16) * 128 + pc;
+        if (slot >= (int)v.size()) return false;
+        code = v[slot];
+    }
+    else if (bank <= 1) code = SRC_FACTORY * 1000 + bank * 128 + pc;
+    else if (bank <= 3) code = SRC_PIRATE * 1000 + (bank - 2) * 128 + pc;
+    else if (bank == 4) code = SRC_USER * 1000 + pc;
+    else code = SRC_HOOVER * 1000 + pc;
+    if (code == cur_code(s)) return true;
+    if (!pick_code(s, code)) return false;
+    s->mslot = -1;
+    return true;
 }
 // The sound selector's order: the bank, or the user bank when a user preset is selected
 std::vector<int> snd_seq(const Inst *s) {
